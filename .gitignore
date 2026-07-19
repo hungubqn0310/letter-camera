@@ -1,0 +1,11 @@
+.env
+
+# Backend (.NET)
+backend/bin/
+backend/obj/
+backend/.vs/
+backend/*.user
+
+# Frontend (khi scaffold)
+frontend/node_modules/
+frontend/dist/

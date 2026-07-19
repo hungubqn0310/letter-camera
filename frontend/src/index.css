@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-surface text-ink font-sans antialiased;
+}
+
+/* react-day-picker — phối theo bảng màu claude.md: ngày trống viền xanh nhạt,
+   ngày đã chọn nền xanh đậm + chữ trắng, ngày bị khoá xám. */
+.rdp-booking {
+  --rdp-accent-color: #3b82f6;
+  --rdp-accent-background-color: #dbeafe;
+  margin: 0;
+}
+.rdp-booking .rdp-day_selected,
+.rdp-booking .rdp-day_selected:hover {
+  background-color: #3b82f6;
+  color: #fff;
+}
+.rdp-booking .rdp-day_range_middle {
+  background-color: #dbeafe;
+  color: #1e293b;
+}
+.rdp-booking .rdp-day_disabled {
+  color: #94a3b8;
+  text-decoration: line-through;
+}
