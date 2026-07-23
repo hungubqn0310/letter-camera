@@ -265,6 +265,9 @@ export default function OrdersPage() {
                           </span>
                         )}
                       </p>
+                      {order.note && (
+                        <p className="mt-1 text-sm italic text-gray-500">Ghi chú: {order.note}</p>
+                      )}
                     </div>
                     <div className="text-right">
                       <p className="text-lg font-bold text-brand-navy">{formatCurrency(order.totalAmount)}</p>
