@@ -6,23 +6,27 @@ body {
   @apply bg-surface text-ink font-sans antialiased;
 }
 
-/* react-day-picker — phối theo bảng màu claude.md: ngày trống viền xanh nhạt,
-   ngày đã chọn nền xanh đậm + chữ trắng, ngày bị khoá xám. */
+/* react-day-picker (v9) — phối theo bảng màu claude.md: ngày trống viền xanh nhạt,
+   ngày đã chọn nền xanh đậm + chữ trắng, ngày bị khoá xám, ngày đã đặt hiện icon máy ảnh. */
 .rdp-booking {
   --rdp-accent-color: #3b82f6;
   --rdp-accent-background-color: #dbeafe;
   margin: 0;
 }
-.rdp-booking .rdp-day_selected,
-.rdp-booking .rdp-day_selected:hover {
+.rdp-booking .rdp-selected .rdp-day_button,
+.rdp-booking .rdp-selected:hover .rdp-day_button {
   background-color: #3b82f6;
   color: #fff;
 }
-.rdp-booking .rdp-day_range_middle {
+.rdp-booking .rdp-range_middle {
   background-color: #dbeafe;
   color: #1e293b;
 }
-.rdp-booking .rdp-day_disabled {
+.rdp-booking .rdp-disabled .rdp-day_button {
   color: #94a3b8;
-  text-decoration: line-through;
+}
+.rdp-booking .rdp-day-booked .rdp-day_button {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  text-decoration: none;
 }

@@ -202,7 +202,12 @@ export default function EquipmentDetailPage() {
             <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-brand-navy">
               <IconCalendar className="h-4 w-4 text-brand-navy" /> Chọn ngày nhận / trả máy
             </h2>
-            <BookingCalendar bookedDates={bookedDates} selected={range} onSelect={setRange} />
+            <BookingCalendar
+              bookedDates={bookedDates}
+              selected={range}
+              onSelect={setRange}
+              equipmentImageUrl={resolveImageUrl(equipment.imageUrl)}
+            />
             {days > 0 && (
               <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-brand-babyblue px-3 py-2 text-sm text-brand-navy">
                 {days} ngày thuê — tạm tính <strong>{formatCurrency(estimatedTotal)}</strong>
