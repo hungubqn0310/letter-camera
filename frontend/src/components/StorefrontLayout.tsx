@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { clsx } from "clsx";
 import FloatingContact from "./FloatingContact";
 import Logo from "./Logo";
-import { IconInstagram, IconMapPin, IconPhone } from "./icons";
+import { IconClose, IconInstagram, IconMapPin, IconMenu, IconPhone } from "./icons";
 
 const navLinks = [
   { to: "/", label: "Trang Chủ", end: true },
@@ -12,11 +13,13 @@ const navLinks = [
 ];
 
 export default function StorefrontLayout() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
     <div className="flex min-h-screen flex-col bg-brand-babyblue font-storefront text-brand-navy">
       <nav className="sticky top-0 z-20 bg-white shadow-[0_2px_10px_rgba(0,0,0,0.05)]">
         <div className="mx-auto flex h-[70px] w-[90%] max-w-6xl items-center justify-between">
-          <NavLink to="/" className="flex items-center gap-2">
+          <NavLink to="/" className="flex items-center gap-2" onClick={() => setMobileOpen(false)}>
             <Logo className="h-10 w-auto" />
             <span className="font-script text-2xl tracking-wide text-brand-navy">Letter-Camera</span>
           </NavLink>
@@ -40,11 +43,44 @@ export default function StorefrontLayout() {
           </ul>
           <NavLink
             to="/admin"
-            className="rounded border border-brand-navy px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-brand-navy hover:text-white"
+            className="hidden rounded border border-brand-navy px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-brand-navy hover:text-white md:inline-flex"
           >
             Admin Login
           </NavLink>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={mobileOpen ? "Đóng menu" : "Mở menu"}
+            aria-expanded={mobileOpen}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-brand-navy transition-colors hover:bg-brand-babyblue md:hidden"
+          >
+            {mobileOpen ? <IconClose className="h-5 w-5" /> : <IconMenu className="h-5 w-5" />}
+          </button>
         </div>
+
+        {mobileOpen && (
+          <div className="border-t border-brand-border bg-white md:hidden">
+            <ul className="flex flex-col gap-1 px-[5%] py-3">
+              {[...navLinks, { to: "/admin", label: "Admin Login", end: false }].map((link) => (
+                <li key={link.label}>
+                  <NavLink
+                    to={link.to}
+                    end={link.end}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      clsx(
+                        "block rounded-lg px-3 py-2.5 text-sm font-semibold uppercase tracking-wide text-brand-navy transition-colors hover:bg-brand-babyblue",
+                        isActive && link.end && "text-brand-accent"
+                      )
+                    }
+                  >
+                    {link.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </nav>
 
       <main className="flex-grow">

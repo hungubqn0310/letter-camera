@@ -104,39 +104,39 @@ export default function EquipmentListPage() {
           <h2 className="mb-8 text-center text-2xl uppercase tracking-wide">Thiết Bị Nổi Bật</h2>
 
           {!loading && !error && equipment.length > 0 && (
-            <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap gap-2">
-                {categoryTabs.map((tab) => (
-                  <button
-                    key={tab.label}
-                    type="button"
-                    onClick={() => setCategoryFilter(tab.value)}
-                    className={clsx(
-                      "rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors",
-                      categoryFilter === tab.value
-                        ? "border-brand-navy bg-brand-navy text-white"
-                        : "border-brand-border bg-white text-brand-navy/70 hover:border-brand-navy hover:text-brand-navy"
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+            <div className="mb-8 flex flex-col gap-4">
+              <div className="relative">
+                <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-navy/40" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Tìm tên, hãng..."
+                  className="w-full rounded-full border border-brand-border bg-white py-2 pl-9 pr-4 text-sm text-brand-navy outline-none focus:border-brand-navy sm:max-w-xs"
+                />
               </div>
-              <div className="flex flex-wrap gap-3">
-                <div className="relative">
-                  <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-navy/40" />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Tìm tên, hãng..."
-                    className="w-full rounded-full border border-brand-border bg-white py-2 pl-9 pr-4 text-sm text-brand-navy outline-none focus:border-brand-navy sm:w-56"
-                  />
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap gap-2">
+                  {categoryTabs.map((tab) => (
+                    <button
+                      key={tab.label}
+                      type="button"
+                      onClick={() => setCategoryFilter(tab.value)}
+                      className={clsx(
+                        "rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors",
+                        categoryFilter === tab.value
+                          ? "border-brand-navy bg-brand-navy text-white"
+                          : "border-brand-border bg-white text-brand-navy/70 hover:border-brand-navy hover:text-brand-navy"
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="rounded-full border border-brand-border bg-white px-4 py-2 text-sm text-brand-navy outline-none focus:border-brand-navy"
+                  className="w-full rounded-full border border-brand-border bg-white px-4 py-2 text-sm text-brand-navy outline-none focus:border-brand-navy sm:w-auto"
                 >
                   <option value="newest">Mới nhất</option>
                   <option value="price-asc">Giá tăng dần</option>
