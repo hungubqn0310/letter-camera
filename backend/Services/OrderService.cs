@@ -11,6 +11,10 @@ public class OrderService : IOrderService
     private const int LongRentalDiscountMinDays = 3;
     private const decimal LongRentalDiscountRate = 0.15m;
 
+    // Khách đã hoàn tất từ 5 đơn trở lên (theo SĐT) được giảm thêm 5% vĩnh viễn — cộng dồn với ưu đãi thuê dài ngày.
+    private const int LoyaltyMinCompletedOrders = 5;
+    private const decimal LoyaltyDiscountRate = 0.05m;
+
     private readonly IOrderRepository _orderRepo;
     private readonly IEquipmentRepository _equipmentRepo;
     private readonly ICustomerRepository _customerRepo;
@@ -32,6 +36,9 @@ public class OrderService : IOrderService
     {
         var orderItems = new List<OrderItem>();
         var total = 0m;
+
+        var completedOrders = await _orderRepo.CountCompletedOrdersByPhoneAsync(dto.CustomerPhone);
+        var isLoyalCustomer = completedOrders >= LoyaltyMinCompletedOrders;
 
         foreach (var itemReq in dto.Items)
         {
@@ -62,8 +69,13 @@ public class OrderService : IOrderService
 
             var days = Math.Max(1, itemReq.EndDate.DayNumber - itemReq.StartDate.DayNumber + 1);
             var basePrice = equipment.PricePerDay * days;
-            var price = days >= LongRentalDiscountMinDays
-                ? Math.Round(basePrice * (1 - LongRentalDiscountRate), 0, MidpointRounding.AwayFromZero)
+
+            var discountRate = 0m;
+            if (days >= LongRentalDiscountMinDays) discountRate += LongRentalDiscountRate;
+            if (isLoyalCustomer) discountRate += LoyaltyDiscountRate;
+
+            var price = discountRate > 0
+                ? Math.Round(basePrice * (1 - discountRate), 0, MidpointRounding.AwayFromZero)
                 : basePrice;
             total += price;
 

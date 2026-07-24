@@ -67,5 +67,8 @@ public class OrderRepository : IOrderRepository
         return query.AnyAsync();
     }
 
+    public Task<int> CountCompletedOrdersByPhoneAsync(string phone) =>
+        _db.Orders.CountAsync(o => o.Customer.Phone == phone && o.Status == OrderStatus.Completed);
+
     public Task SaveChangesAsync() => _db.SaveChangesAsync();
 }

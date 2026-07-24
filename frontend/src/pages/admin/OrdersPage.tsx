@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { clsx } from "clsx";
 import { getApiErrorMessage, orderApi, orderItemApi } from "../../services/api";
 import type {
   CustomerSource,
@@ -11,6 +12,8 @@ import type {
 import {
   customerSourceLabels,
   depositStatusLabels,
+  orderStatusBadgeClass,
+  orderStatusLabels,
   paymentMethodLabels,
   paymentStatusLabels,
   returnDepositOptions
@@ -27,10 +30,12 @@ import { useConfirm } from "../../context/ConfirmContext";
 const ACTIVE_STATUSES: OrderStatus[] = ["Pending", "Confirmed", "Ongoing"];
 
 const filterOptions: Array<{ value: OrderStatus | ""; label: string }> = [
-  { value: "", label: "Tất cả trạng thái" },
+  { value: "", label: "Cần xử lý (mặc định)" },
   { value: "Pending", label: "Chờ xác nhận" },
   { value: "Confirmed", label: "Đã xác nhận" },
-  { value: "Ongoing", label: "Đang thuê" }
+  { value: "Ongoing", label: "Đang thuê" },
+  { value: "Completed", label: "Hoàn tất" },
+  { value: "Cancelled", label: "Đã huỷ" }
 ];
 
 function isOverdue(item: OrderDto["items"][number]): boolean {
@@ -63,7 +68,7 @@ function StatCard({ label, value, valueClassName }: { label: string; value: stri
 
 export default function OrdersPage() {
   const [summaries, setSummaries] = useState<OrderSummaryDto[]>([]);
-  const [activeOrders, setActiveOrders] = useState<OrderDto[]>([]);
+  const [orderDetails, setOrderDetails] = useState<OrderDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -85,9 +90,8 @@ export default function OrdersPage() {
       const { data: all } = await orderApi.list();
       setSummaries(all);
 
-      const activeSummaries = all.filter((o) => ACTIVE_STATUSES.includes(o.status));
-      const details = await Promise.all(activeSummaries.map((o) => orderApi.get(o.id).then((r) => r.data)));
-      setActiveOrders(details);
+      const details = await Promise.all(all.map((o) => orderApi.get(o.id).then((r) => r.data)));
+      setOrderDetails(details);
     } catch (err) {
       setError(getApiErrorMessage(err));
     } finally {
@@ -108,7 +112,7 @@ export default function OrdersPage() {
   const stats = useMemo(() => {
     const pendingCount = summaries.filter((o) => o.status === "Pending").length;
     const ongoingCount = summaries.filter((o) => o.status === "Ongoing").length;
-    const overdueCount = activeOrders.reduce(
+    const overdueCount = orderDetails.reduce(
       (sum, o) => sum + o.items.filter(isOverdue).length,
       0
     );
@@ -122,11 +126,15 @@ export default function OrdersPage() {
       .reduce((sum, o) => sum + o.totalAmount, 0);
 
     return { pendingCount, ongoingCount, overdueCount, monthRevenue };
-  }, [summaries, activeOrders]);
+  }, [summaries, orderDetails]);
 
   const filteredOrders = useMemo(() => {
-    const filtered = activeOrders.filter((order) => {
-      if (statusFilter && order.status !== statusFilter) return false;
+    const filtered = orderDetails.filter((order) => {
+      if (statusFilter) {
+        if (order.status !== statusFilter) return false;
+      } else if (!ACTIVE_STATUSES.includes(order.status)) {
+        return false;
+      }
       if (search) {
         const term = search.trim().toLowerCase();
         const haystack =
@@ -143,7 +151,7 @@ export default function OrdersPage() {
     });
 
     return filtered.sort((a, b) => nearestActionDate(a) - nearestActionDate(b));
-  }, [activeOrders, statusFilter, search, dateFilter]);
+  }, [orderDetails, statusFilter, search, dateFilter]);
 
   async function withBusy(key: string, action: () => Promise<void>) {
     setBusyKey(key);
@@ -158,12 +166,7 @@ export default function OrdersPage() {
 
   async function reloadOne(id: number) {
     const { data } = await orderApi.get(id);
-    setActiveOrders((prev) => {
-      if (!ACTIVE_STATUSES.includes(data.status)) {
-        return prev.filter((o) => o.id !== id);
-      }
-      return prev.map((o) => (o.id === id ? data : o));
-    });
+    setOrderDetails((prev) => prev.map((o) => (o.id === id ? data : o)));
     const { data: all } = await orderApi.list();
     setSummaries(all);
   }
@@ -223,7 +226,9 @@ export default function OrdersPage() {
 
       <div className="overflow-hidden rounded-xl border border-brand-navy/10 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-gray-100 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="text-lg font-bold">Cần xử lý hôm nay</h3>
+          <h3 className="text-lg font-bold">
+            {statusFilter ? `Đơn ${filterOptions.find((o) => o.value === statusFilter)?.label.toLowerCase()}` : "Cần xử lý hôm nay"}
+          </h3>
           <div className="flex flex-wrap items-center gap-2">
             <input
               type="date"
@@ -264,8 +269,10 @@ export default function OrdersPage() {
         {!loading && !error && filteredOrders.length === 0 && (
           <EmptyState
             icon={<IconOrders className="h-6 w-6" />}
-            title="Không có đơn nào cần xử lý"
-            description="Đơn mới từ trang chủ sẽ xuất hiện ở đây."
+            title={statusFilter ? "Không có đơn nào khớp bộ lọc" : "Không có đơn nào cần xử lý"}
+            description={
+              statusFilter ? "Thử đổi bộ lọc trạng thái hoặc ngày." : "Đơn mới từ trang chủ sẽ xuất hiện ở đây."
+            }
           />
         )}
 
@@ -276,14 +283,17 @@ export default function OrdersPage() {
               const selectedSource = sourceChoice[order.id] ?? order.customer.source ?? undefined;
               const canApprove = Boolean(selectedSource);
 
+              const isClosed = order.status === "Completed" || order.status === "Cancelled";
+
               return (
                 <div
                   key={order.id}
-                  className={
-                    isPending
-                      ? "rounded-xl border-2 border-orange-200 bg-orange-50/30 p-5"
-                      : "rounded-xl border-2 border-gray-200 p-5"
-                  }
+                  className={clsx(
+                    "rounded-xl border-2 p-5",
+                    isPending && "border-orange-200 bg-orange-50/30",
+                    isClosed && "border-gray-100 bg-gray-50/40 opacity-75",
+                    !isPending && !isClosed && "border-gray-200"
+                  )}
                 >
                   <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -292,13 +302,12 @@ export default function OrdersPage() {
                           Mã đơn: #{order.orderCode}
                         </Link>
                         <span
-                          className={
-                            isPending
-                              ? "ml-2 rounded bg-orange-100 px-2 py-1 text-xs font-semibold uppercase text-orange-700"
-                              : "ml-2 rounded bg-blue-100 px-2 py-1 text-xs font-semibold uppercase text-blue-700"
-                          }
+                          className={clsx(
+                            "ml-2 rounded px-2 py-1 text-xs font-semibold uppercase",
+                            orderStatusBadgeClass[order.status]
+                          )}
                         >
-                          {order.status}
+                          {orderStatusLabels[order.status]}
                         </span>
                       </h4>
                       <p className="mt-1 text-sm text-gray-600">

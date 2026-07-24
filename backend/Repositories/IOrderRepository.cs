@@ -19,6 +19,9 @@ public interface IOrderRepository
 
     Task<bool> HasOverlapAsync(int equipmentId, DateOnly start, DateOnly end, int? excludeOrderItemId = null);
 
+    /// <summary>Số đơn đã Hoàn tất (Completed) của khách theo SĐT — dùng cho ưu đãi khách thân thiết.</summary>
+    Task<int> CountCompletedOrdersByPhoneAsync(string phone);
+
     /// <summary>Lưu thay đổi trên các entity đã được track (Order/OrderItem lấy từ GetByIdAsync...).</summary>
     Task SaveChangesAsync();
 }
