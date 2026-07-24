@@ -123,6 +123,12 @@ public class OrderService : IOrderService
         return orders.Select(ToSummaryDto).ToList();
     }
 
+    public async Task<List<OrderDto>> GetAllDetailedAsync(OrderStatus? status)
+    {
+        var orders = await _orderRepo.GetAllDetailedAsync(status);
+        return orders.Select(ToOrderDto).ToList();
+    }
+
     public async Task<OrderDto> GetByIdAsync(int id)
     {
         var order = await _orderRepo.GetByIdAsync(id) ?? throw new NotFoundException($"Không tìm thấy đơn #{id}");

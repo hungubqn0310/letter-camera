@@ -9,6 +9,9 @@ public interface IOrderService
     Task<OrderPublicDto> CreateOrderAsync(CreateOrderRequestDto dto);
 
     Task<List<OrderSummaryDto>> GetAllAsync(OrderStatus? status);
+
+    /// <summary>Danh sách đơn kèm đầy đủ chi tiết (Items/Equipment/Payments) — dùng cho màn quản lý đơn admin.</summary>
+    Task<List<OrderDto>> GetAllDetailedAsync(OrderStatus? status);
     Task<OrderDto> GetByIdAsync(int id);
 
     /// <summary>Admin xác nhận đã nhận tiền + tuỳ chọn gán nguồn khách (Customer.Source).</summary>

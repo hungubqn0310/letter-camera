@@ -31,6 +31,11 @@ public class OrdersController : ControllerBase
     public async Task<ActionResult<List<OrderSummaryDto>>> GetAll([FromQuery] OrderStatus? status)
         => Ok(await _service.GetAllAsync(status));
 
+    /// <summary>Danh sách đơn kèm đầy đủ chi tiết — 1 lượt gọi thay vì lặp GetById cho từng đơn.</summary>
+    [HttpGet("detailed")]
+    public async Task<ActionResult<List<OrderDto>>> GetAllDetailed([FromQuery] OrderStatus? status)
+        => Ok(await _service.GetAllDetailedAsync(status));
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<OrderDto>> GetById(int id) => Ok(await _service.GetByIdAsync(id));
 

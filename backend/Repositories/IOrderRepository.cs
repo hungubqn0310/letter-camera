@@ -6,6 +6,12 @@ public interface IOrderRepository
 {
     Task<List<Order>> GetAllAsync(OrderStatus? status);
 
+    /// <summary>
+    /// Như GetAllAsync nhưng kèm đầy đủ Items/Equipment/Payments cho toàn bộ danh sách trong 1 lượt
+    /// (dùng cho màn quản lý đơn admin) — tránh gọi GetByIdAsync lặp lại cho từng đơn (N+1).
+    /// </summary>
+    Task<List<Order>> GetAllDetailedAsync(OrderStatus? status);
+
     /// <summary>Bao gồm Customer, Items.Equipment, Payments.</summary>
     Task<Order?> GetByIdAsync(int id);
 

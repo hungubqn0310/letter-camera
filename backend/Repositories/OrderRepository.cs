@@ -25,6 +25,23 @@ public class OrderRepository : IOrderRepository
         return await query.OrderByDescending(o => o.CreatedAt).ToListAsync();
     }
 
+    public async Task<List<Order>> GetAllDetailedAsync(OrderStatus? status)
+    {
+        var query = _db.Orders
+            .Include(o => o.Customer)
+            .Include(o => o.Items).ThenInclude(i => i.Equipment)
+            .Include(o => o.Payments)
+            .AsSplitQuery()
+            .AsQueryable();
+
+        if (status.HasValue)
+        {
+            query = query.Where(o => o.Status == status.Value);
+        }
+
+        return await query.OrderByDescending(o => o.CreatedAt).ToListAsync();
+    }
+
     public Task<Order?> GetByIdAsync(int id) =>
         _db.Orders
             .Include(o => o.Customer)

@@ -74,6 +74,8 @@ export const customerApi = {
 export const orderApi = {
   create: (dto: CreateOrderRequest) => api.post<OrderPublicDto>("/api/orders", dto),
   list: (status?: OrderStatus) => api.get<OrderSummaryDto[]>("/api/orders", { params: { status } }),
+  listDetailed: (status?: OrderStatus) =>
+    api.get<OrderDto[]>("/api/orders/detailed", { params: { status } }),
   get: (id: number) => api.get<OrderDto>(`/api/orders/${id}`),
   confirmPayment: (id: number, dto: ConfirmPaymentRequest) =>
     api.patch<OrderDto>(`/api/orders/${id}/payment`, dto),

@@ -87,10 +87,11 @@ export default function OrdersPage() {
     setLoading(true);
     setError(null);
     try {
-      const { data: all } = await orderApi.list();
+      const [{ data: all }, { data: details }] = await Promise.all([
+        orderApi.list(),
+        orderApi.listDetailed()
+      ]);
       setSummaries(all);
-
-      const details = await Promise.all(all.map((o) => orderApi.get(o.id).then((r) => r.data)));
       setOrderDetails(details);
     } catch (err) {
       setError(getApiErrorMessage(err));
