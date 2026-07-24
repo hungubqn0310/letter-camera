@@ -159,8 +159,8 @@ namespace CameraRental.Api.Migrations
 
                     b.Property<string>("DepositStatus")
                         .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("varchar(10)");
+                        .HasMaxLength(15)
+                        .HasColumnType("varchar(15)");
 
                     b.Property<string>("Note")
                         .HasColumnType("longtext");

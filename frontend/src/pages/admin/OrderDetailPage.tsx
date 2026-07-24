@@ -19,7 +19,8 @@ import {
   orderStatusBadgeClass,
   orderStatusLabels,
   paymentMethodLabels,
-  paymentStatusLabels
+  paymentStatusLabels,
+  returnDepositOptions
 } from "../../utils/labels";
 import { formatCurrency, formatDate, formatDateTime } from "../../utils/format";
 import Card from "../../components/Card";
@@ -193,9 +194,9 @@ export default function OrderDetailPage() {
                           }))
                         }
                       >
-                        {Object.entries(depositStatusLabels).map(([value, label]) => (
+                        {returnDepositOptions.map((value) => (
                           <option key={value} value={value}>
-                            {label}
+                            {depositStatusLabels[value]}
                           </option>
                         ))}
                       </select>

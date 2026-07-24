@@ -3,7 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import { clsx } from "clsx";
 import FloatingContact from "./FloatingContact";
 import Logo from "./Logo";
-import { IconClose, IconInstagram, IconMapPin, IconMenu, IconPhone } from "./icons";
+import { IconClose, IconInstagram, IconMapPin, IconMenu, IconPhone, IconTiktok } from "./icons";
 
 const navLinks = [
   { to: "/", label: "Trang Chủ", end: true },
@@ -19,8 +19,8 @@ export default function StorefrontLayout() {
     <div className="flex min-h-screen flex-col bg-brand-babyblue font-storefront text-brand-navy">
       <nav className="sticky top-0 z-20 bg-white shadow-[0_2px_10px_rgba(0,0,0,0.05)]">
         <div className="mx-auto flex h-[70px] w-[90%] max-w-6xl items-center justify-between">
-          <NavLink to="/" className="flex items-center gap-2" onClick={() => setMobileOpen(false)}>
-            <Logo className="h-10 w-auto" />
+          <NavLink to="/" className="group flex items-center gap-2" onClick={() => setMobileOpen(false)}>
+            <Logo className="h-10 w-auto transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3" />
             <span className="font-script text-2xl tracking-wide text-brand-navy">Letter-Camera</span>
           </NavLink>
           <ul className="hidden items-center gap-8 md:flex">
@@ -31,7 +31,7 @@ export default function StorefrontLayout() {
                   end={link.end}
                   className={({ isActive }) =>
                     clsx(
-                      "text-xs font-semibold uppercase tracking-wider text-brand-navy transition-colors hover:text-brand-accent",
+                      "relative text-xs font-semibold uppercase tracking-wider text-brand-navy transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-brand-accent after:transition-all after:duration-300 hover:text-brand-accent hover:after:w-full",
                       isActive && link.end && "text-brand-accent"
                     )
                   }
@@ -116,6 +116,15 @@ export default function StorefrontLayout() {
                   <IconInstagram className="h-4 w-4" />
                 </a>
                 <a
+                  href="https://www.tiktok.com/@letter_camera"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="TikTok"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-border text-brand-navy transition-colors hover:border-brand-navy hover:bg-brand-babyblue"
+                >
+                  <IconTiktok className="h-4 w-4" />
+                </a>
+                <a
                   href="https://www.google.com/maps/search/?api=1&query=1096+%C4%90%C6%B0%E1%BB%9Dng+L%C3%A1ng%2C+H%C3%A0+N%E1%BB%99i"
                   target="_blank"
                   rel="noreferrer"
@@ -160,6 +169,16 @@ export default function StorefrontLayout() {
                     className="transition-colors hover:text-brand-accent"
                   >
                     Instagram: Letter_Camera
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.tiktok.com/@letter_camera"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="transition-colors hover:text-brand-accent"
+                  >
+                    TikTok: Letter_Camera
                   </a>
                 </li>
                 <li>

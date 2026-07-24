@@ -29,6 +29,8 @@ public enum PaymentStatus
 
 public enum DepositStatus
 {
+    /// <summary>Chưa thu cọc — mặc định lúc mới tạo đơn, trước khi khách tới nhận máy.</summary>
+    NotCollected,
     Held,
     Refunded,
     Forfeited

@@ -67,12 +67,23 @@ export default {
         "dialog-in": {
           "0%": { opacity: "0", transform: "translateY(6px) scale(0.98)" },
           "100%": { opacity: "1", transform: "translateY(0) scale(1)" }
+        },
+        "fade-in-up": {
+          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" }
+        },
+        "pop-in": {
+          "0%": { opacity: "0", transform: "scale(0.6)" },
+          "70%": { opacity: "1", transform: "scale(1.08)" },
+          "100%": { opacity: "1", transform: "scale(1)" }
         }
       },
       animation: {
         "toast-in": "toast-in 0.18s ease-out",
         "toast-out": "toast-out 0.15s ease-in forwards",
-        "dialog-in": "dialog-in 0.15s ease-out"
+        "dialog-in": "dialog-in 0.15s ease-out",
+        "fade-in-up": "fade-in-up 0.5s ease-out both",
+        "pop-in": "pop-in 0.4s cubic-bezier(0.34,1.56,0.64,1) both"
       }
     }
   },

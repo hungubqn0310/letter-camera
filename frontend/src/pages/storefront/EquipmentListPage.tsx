@@ -86,10 +86,17 @@ export default function EquipmentListPage() {
         <div className="mx-auto w-[90%] max-w-6xl">
           <h2 className="mb-10 text-center text-2xl uppercase tracking-wide">Hướng Dẫn Thuê</h2>
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
-            {steps.map((step) => (
-              <div key={step.title} className="text-center">
+            {steps.map((step, index) => (
+              <div
+                key={step.title}
+                className="group animate-fade-in-up rounded-xl p-4 text-center transition-colors hover:bg-white hover:shadow-soft"
+                style={{ animationDelay: `${index * 100}ms` }}
+              >
+                <span className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-babyblue text-sm font-bold text-brand-navy transition-transform duration-300 group-hover:scale-110 group-hover:bg-brand-navy group-hover:text-white">
+                  {index + 1}
+                </span>
                 <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-brand-navy">
-                  {step.title}
+                  {step.title.replace(/^\d+\.\s*/, "")}
                 </h3>
                 <p className="text-sm text-brand-navy/75">{step.description}</p>
               </div>
@@ -167,25 +174,26 @@ export default function EquipmentListPage() {
 
           {!loading && !error && filteredEquipment.length > 0 && (
             <div className="grid grid-cols-1 gap-[30px] sm:grid-cols-2 lg:grid-cols-3">
-              {filteredEquipment.map((item) => (
+              {filteredEquipment.map((item, index) => (
                 <Link
                   key={item.id}
                   to={`/equipment/${item.id}`}
-                  className="group flex h-full flex-col items-center rounded-xl border border-brand-border bg-white p-6 text-center shadow-[0_4px_6px_rgba(0,51,102,0.05)] transition-all hover:-translate-y-1 hover:shadow-[0_10px_20px_rgba(0,51,102,0.1)]"
+                  className="group flex h-full animate-fade-in-up flex-col items-center rounded-xl border border-brand-border bg-white p-6 text-center shadow-[0_4px_6px_rgba(0,51,102,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-navy/30 hover:shadow-[0_14px_28px_rgba(0,51,102,0.14)]"
+                  style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
                 >
                   {/* Chỗ để ảnh thiết bị + animation — thay thế IconCamera bằng <img> khi có ảnh thật */}
-                  <div className="mb-5 flex h-[180px] w-full items-center justify-center">
+                  <div className="mb-5 flex h-[180px] w-full items-center justify-center overflow-hidden">
                     {item.imageUrl ? (
                       <img
                         src={resolveImageUrl(item.imageUrl) ?? undefined}
                         alt={item.name}
-                        className="max-h-full max-w-[90%] object-contain"
+                        className="max-h-full max-w-[90%] object-contain transition-transform duration-500 ease-out group-hover:scale-110"
                       />
                     ) : (
-                      <IconCamera className="h-14 w-14 text-brand-navy/25" />
+                      <IconCamera className="h-14 w-14 text-brand-navy/25 transition-transform duration-300 group-hover:scale-110" />
                     )}
                   </div>
-                  <span className="mb-2 rounded-full bg-brand-babyblue px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand-navy/70">
+                  <span className="mb-2 rounded-full bg-brand-babyblue px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand-navy/70 transition-colors group-hover:bg-brand-navy group-hover:text-white">
                     {equipmentCategoryLabels[item.category]}
                   </span>
                   <h3 className="mb-2 text-lg font-bold uppercase tracking-wide">{item.name}</h3>

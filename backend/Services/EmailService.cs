@@ -24,10 +24,12 @@ public class EmailService : IEmailService
         var username = _config["Smtp:Username"];
         var password = _config["Smtp:Password"];
         var fromName = _config["Smtp:FromName"] ?? "Letter-Camera";
-        var recipient = _config["Notification:OrderRecipientEmail"];
+        var recipients = (_config["Notification:OrderRecipientEmail"] ?? "")
+            .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToList();
 
         if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(username) ||
-            string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(recipient))
+            string.IsNullOrWhiteSpace(password) || recipients.Count == 0)
         {
             _logger.LogWarning(
                 "Bỏ qua gửi email thông báo đơn #{OrderCode} — chưa cấu hình đủ Smtp/Notification.",
@@ -41,7 +43,10 @@ public class EmailService : IEmailService
         {
             var message = new MimeMessage();
             message.From.Add(new MailboxAddress(fromName, username));
-            message.To.Add(MailboxAddress.Parse(recipient));
+            foreach (var recipient in recipients)
+            {
+                message.To.Add(MailboxAddress.Parse(recipient));
+            }
             message.Subject = $"[Letter-Camera] Đơn thuê mới #{order.OrderCode}";
             message.Body = new TextPart("html") { Text = BuildBody(order) };
 

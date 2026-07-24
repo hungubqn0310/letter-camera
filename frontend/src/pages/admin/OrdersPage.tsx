@@ -12,7 +12,8 @@ import {
   customerSourceLabels,
   depositStatusLabels,
   paymentMethodLabels,
-  paymentStatusLabels
+  paymentStatusLabels,
+  returnDepositOptions
 } from "../../utils/labels";
 import { formatCurrency, formatDate } from "../../utils/format";
 import Spinner from "../../components/Spinner";
@@ -37,6 +38,20 @@ function isOverdue(item: OrderDto["items"][number]): boolean {
   return new Date(item.endDate).getTime() < new Date(new Date().toDateString()).getTime();
 }
 
+// Ngày cần xử lý gần nhất của đơn: chưa giao thì tính theo ngày nhận, đã giao thì tính theo ngày trả.
+function nearestActionDate(order: OrderDto): number {
+  const dates = order.items
+    .map((item) => {
+      if (item.itemStatus === "Booked") return item.startDate;
+      if (item.itemStatus === "PickedUp") return item.endDate;
+      return null;
+    })
+    .filter((d): d is string => d !== null)
+    .map((d) => new Date(d).getTime());
+
+  return dates.length > 0 ? Math.min(...dates) : Infinity;
+}
+
 function StatCard({ label, value, valueClassName }: { label: string; value: string; valueClassName: string }) {
   return (
     <div className="rounded-xl border border-brand-navy/10 bg-white p-6 shadow-sm">
@@ -55,6 +70,7 @@ export default function OrdersPage() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "">("");
+  const [dateFilter, setDateFilter] = useState("");
 
   const toast = useToast();
   const confirm = useConfirm();
@@ -85,7 +101,7 @@ export default function OrdersPage() {
   }, []);
 
   const searchBox = (
-    <AdminSearchInput value={search} onChange={setSearch} placeholder="Tìm mã đơn, SĐT..." />
+    <AdminSearchInput value={search} onChange={setSearch} placeholder="Tìm mã đơn, SĐT, ngày tạo..." />
   );
   useAdminHeader("Danh sách Đơn đặt hàng", searchBox);
 
@@ -108,15 +124,26 @@ export default function OrdersPage() {
     return { pendingCount, ongoingCount, overdueCount, monthRevenue };
   }, [summaries, activeOrders]);
 
-  const filteredOrders = activeOrders.filter((order) => {
-    if (statusFilter && order.status !== statusFilter) return false;
-    if (search) {
-      const term = search.trim().toLowerCase();
-      const haystack = `${order.orderCode} ${order.customer.phone}`.toLowerCase();
-      if (!haystack.includes(term)) return false;
-    }
-    return true;
-  });
+  const filteredOrders = useMemo(() => {
+    const filtered = activeOrders.filter((order) => {
+      if (statusFilter && order.status !== statusFilter) return false;
+      if (search) {
+        const term = search.trim().toLowerCase();
+        const haystack =
+          `${order.orderCode} ${order.customer.phone} ${formatDate(order.createdAt)}`.toLowerCase();
+        if (!haystack.includes(term)) return false;
+      }
+      if (dateFilter) {
+        const withinRentalRange = order.items.some(
+          (item) => item.startDate <= dateFilter && item.endDate >= dateFilter
+        );
+        if (!withinRentalRange) return false;
+      }
+      return true;
+    });
+
+    return filtered.sort((a, b) => nearestActionDate(a) - nearestActionDate(b));
+  }, [activeOrders, statusFilter, search, dateFilter]);
 
   async function withBusy(key: string, action: () => Promise<void>) {
     setBusyKey(key);
@@ -195,19 +222,36 @@ export default function OrdersPage() {
       </div>
 
       <div className="overflow-hidden rounded-xl border border-brand-navy/10 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-gray-100 p-6">
+        <div className="flex flex-col gap-3 border-b border-gray-100 p-6 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="text-lg font-bold">Cần xử lý hôm nay</h3>
-          <select
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-brand-navy"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as OrderStatus | "")}
-          >
-            {filterOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="date"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-brand-navy"
+            />
+            {dateFilter && (
+              <button
+                type="button"
+                onClick={() => setDateFilter("")}
+                className="text-xs font-medium text-gray-400 hover:text-brand-navy"
+              >
+                Xoá lọc ngày
+              </button>
+            )}
+            <select
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-brand-navy"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as OrderStatus | "")}
+            >
+              {filterOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {loading && (
@@ -319,9 +363,9 @@ export default function OrdersPage() {
                                 }))
                               }
                             >
-                              {Object.entries(depositStatusLabels).map(([value, label]) => (
+                              {returnDepositOptions.map((value) => (
                                 <option key={value} value={value}>
-                                  {label}
+                                  {depositStatusLabels[value]}
                                 </option>
                               ))}
                             </select>

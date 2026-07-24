@@ -92,7 +92,7 @@ public class OrderService : IOrderService
             OrderCode = GenerateOrderCode(),
             PaymentMethod = dto.PaymentMethod,
             PaymentStatus = PaymentStatus.Unpaid,
-            DepositStatus = DepositStatus.Held,
+            DepositStatus = DepositStatus.NotCollected,
             TotalAmount = total,
             Note = dto.Note,
             Status = OrderStatus.Pending,
@@ -187,6 +187,12 @@ public class OrderService : IOrderService
         if (order.Status == OrderStatus.Confirmed)
         {
             order.Status = OrderStatus.Ongoing;
+        }
+
+        // Khách tới nhận máy = lúc thực tế đưa cọc, không phải lúc đặt lịch online.
+        if (order.DepositStatus == DepositStatus.NotCollected)
+        {
+            order.DepositStatus = DepositStatus.Held;
         }
 
         await _orderRepo.SaveChangesAsync();

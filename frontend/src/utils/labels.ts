@@ -33,10 +33,14 @@ export const paymentStatusLabels: Record<PaymentStatus, string> = {
 };
 
 export const depositStatusLabels: Record<DepositStatus, string> = {
+  NotCollected: "Chưa thu cọc",
   Held: "Đang giữ cọc",
   Refunded: "Đã hoàn cọc",
   Forfeited: "Mất cọc"
 };
+
+// Chỉ 2 kết quả hợp lý khi admin trả máy — không cho chọn lại NotCollected/Held ở bước này.
+export const returnDepositOptions: DepositStatus[] = ["Refunded", "Forfeited"];
 
 export const orderStatusLabels: Record<OrderStatus, string> = {
   Pending: "Chờ xác nhận",

@@ -47,7 +47,7 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.OrderCode).IsUnique();
             e.Property(x => x.PaymentMethod).HasConversion<string>().HasMaxLength(10);
             e.Property(x => x.PaymentStatus).HasConversion<string>().HasMaxLength(10);
-            e.Property(x => x.DepositStatus).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.DepositStatus).HasConversion<string>().HasMaxLength(15);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(15);
             e.Property(x => x.TotalAmount).HasColumnType("decimal(12,2)");
 

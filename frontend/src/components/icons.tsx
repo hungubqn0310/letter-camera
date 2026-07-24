@@ -219,6 +219,16 @@ export function IconInstagram(props: IconProps) {
   );
 }
 
+export function IconTiktok(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="9.5" cy="16" r="3" />
+      <line x1="12.5" y1="16" x2="12.5" y2="4" />
+      <path d="M12.5 4c.4 2.6 2.3 4.6 5 5" />
+    </svg>
+  );
+}
+
 export function IconImageOff(props: IconProps) {
   return (
     <svg {...base} {...props}>

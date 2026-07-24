@@ -104,8 +104,8 @@ export default function EquipmentDetailPage() {
   if (successOrder) {
     return (
       <div className="mx-auto w-[90%] max-w-6xl py-14">
-        <Card className="mx-auto max-w-lg border-brand-border text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-success/40 text-emerald-700">
+        <Card className="mx-auto max-w-lg animate-fade-in-up border-brand-border text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 animate-pop-in items-center justify-center rounded-full bg-success/40 text-emerald-700">
             <IconCheckCircle className="h-7 w-7" />
           </div>
           <h1 className="mb-2 text-xl font-bold text-brand-navy">Đặt lịch thành công</h1>
@@ -168,12 +168,12 @@ export default function EquipmentDetailPage() {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div>
           {/* Chỗ để ảnh thiết bị + animation — thay thế IconCamera bằng <img> khi có ảnh thật */}
-          <div className="mb-4 flex aspect-video items-center justify-center overflow-hidden rounded-2xl border border-brand-border bg-white">
+          <div className="group mb-4 flex aspect-video items-center justify-center overflow-hidden rounded-2xl border border-brand-border bg-white">
             {equipment.imageUrl ? (
               <img
                 src={resolveImageUrl(equipment.imageUrl) ?? undefined}
                 alt={equipment.name}
-                className="h-full max-w-[90%] object-contain"
+                className="h-full max-w-[90%] object-contain transition-transform duration-500 ease-out group-hover:scale-105"
               />
             ) : (
               <IconCamera className="h-12 w-12 text-brand-navy/25" />
@@ -281,7 +281,7 @@ export default function EquipmentDetailPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-md bg-brand-navy px-4 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-navyHover disabled:opacity-60"
+                className="w-full rounded-md bg-brand-navy px-4 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-all hover:bg-brand-navyHover hover:shadow-soft active:scale-[0.98] disabled:opacity-60 disabled:active:scale-100"
               >
                 {submitting ? "Đang gửi..." : "Đặt lịch"}
               </button>
