@@ -8,22 +8,26 @@ namespace CameraRental.Api.Services;
 public class CustomerService : ICustomerService
 {
     private readonly ICustomerRepository _repo;
+    private readonly IBlacklistService _blacklistService;
 
-    public CustomerService(ICustomerRepository repo)
+    public CustomerService(ICustomerRepository repo, IBlacklistService blacklistService)
     {
         _repo = repo;
+        _blacklistService = blacklistService;
     }
 
     public async Task<List<CustomerDto>> GetAllAsync()
     {
         var customers = await _repo.GetAllAsync();
-        return customers.Select(ToDto).ToList();
+        var (phones, idCards) = await _blacklistService.GetLookupSetsAsync();
+        return customers.Select(c => ToDto(c, phones, idCards)).ToList();
     }
 
     public async Task<CustomerDto> GetByIdAsync(int id)
     {
         var customer = await _repo.GetByIdAsync(id) ?? throw new NotFoundException($"Không tìm thấy khách hàng #{id}");
-        return ToDto(customer);
+        var (phones, idCards) = await _blacklistService.GetLookupSetsAsync();
+        return ToDto(customer, phones, idCards);
     }
 
     public async Task<CustomerDto> UpdateSourceAsync(int id, UpdateCustomerSourceDto dto)
@@ -33,9 +37,15 @@ public class CustomerService : ICustomerService
         customer.Source = dto.Source;
         await _repo.UpdateAsync(customer);
 
-        return ToDto(customer);
+        var (phones, idCards) = await _blacklistService.GetLookupSetsAsync();
+        return ToDto(customer, phones, idCards);
     }
 
-    private static CustomerDto ToDto(Customer c) => new(
-        c.Id, c.Name, c.Phone, c.Email, c.IdCardNumber, c.Note, c.Source, c.CreatedAt);
+    private static CustomerDto ToDto(Customer c, HashSet<string> blacklistPhones, HashSet<string> blacklistIdCards)
+    {
+        var isBlacklisted = blacklistPhones.Contains(c.Phone) ||
+            (c.IdCardNumber != null && blacklistIdCards.Contains(c.IdCardNumber));
+
+        return new(c.Id, c.Name, c.Phone, c.Email, c.IdCardNumber, c.Note, c.Source, c.CreatedAt, isBlacklisted);
+    }
 }

@@ -19,17 +19,20 @@ public class OrderService : IOrderService
     private readonly IEquipmentRepository _equipmentRepo;
     private readonly ICustomerRepository _customerRepo;
     private readonly IEmailService _emailService;
+    private readonly IBlacklistService _blacklistService;
 
     public OrderService(
         IOrderRepository orderRepo,
         IEquipmentRepository equipmentRepo,
         ICustomerRepository customerRepo,
-        IEmailService emailService)
+        IEmailService emailService,
+        IBlacklistService blacklistService)
     {
         _orderRepo = orderRepo;
         _equipmentRepo = equipmentRepo;
         _customerRepo = customerRepo;
         _emailService = emailService;
+        _blacklistService = blacklistService;
     }
 
     public async Task<OrderPublicDto> CreateOrderAsync(CreateOrderRequestDto dto)
@@ -120,19 +123,22 @@ public class OrderService : IOrderService
     public async Task<List<OrderSummaryDto>> GetAllAsync(OrderStatus? status)
     {
         var orders = await _orderRepo.GetAllAsync(status);
-        return orders.Select(ToSummaryDto).ToList();
+        var (phones, idCards) = await _blacklistService.GetLookupSetsAsync();
+        return orders.Select(o => ToSummaryDto(o, phones, idCards)).ToList();
     }
 
     public async Task<List<OrderDto>> GetAllDetailedAsync(OrderStatus? status)
     {
         var orders = await _orderRepo.GetAllDetailedAsync(status);
-        return orders.Select(ToOrderDto).ToList();
+        var (phones, idCards) = await _blacklistService.GetLookupSetsAsync();
+        return orders.Select(o => ToOrderDto(o, phones, idCards)).ToList();
     }
 
     public async Task<OrderDto> GetByIdAsync(int id)
     {
         var order = await _orderRepo.GetByIdAsync(id) ?? throw new NotFoundException($"Không tìm thấy đơn #{id}");
-        return ToOrderDto(order);
+        var (phones, idCards) = await _blacklistService.GetLookupSetsAsync();
+        return ToOrderDto(order, phones, idCards);
     }
 
     public async Task<OrderDto> ConfirmPaymentAsync(int orderId, ConfirmPaymentRequestDto dto)
@@ -163,7 +169,8 @@ public class OrderService : IOrderService
         }
 
         await _orderRepo.SaveChangesAsync();
-        return ToOrderDto(order);
+        var (phones, idCards) = await _blacklistService.GetLookupSetsAsync();
+        return ToOrderDto(order, phones, idCards);
     }
 
     public async Task<OrderDto> ConfirmOrderAsync(int orderId)
@@ -182,7 +189,8 @@ public class OrderService : IOrderService
 
         order.Status = OrderStatus.Confirmed;
         await _orderRepo.SaveChangesAsync();
-        return ToOrderDto(order);
+        var (phones, idCards) = await _blacklistService.GetLookupSetsAsync();
+        return ToOrderDto(order, phones, idCards);
     }
 
     public async Task<OrderDto> MarkItemPickedUpAsync(int itemId)
@@ -216,7 +224,8 @@ public class OrderService : IOrderService
         await _orderRepo.SaveChangesAsync();
 
         var full = await _orderRepo.GetByIdAsync(order.Id) ?? order;
-        return ToOrderDto(full);
+        var (phones, idCards) = await _blacklistService.GetLookupSetsAsync();
+        return ToOrderDto(full, phones, idCards);
     }
 
     public async Task<OrderDto> MarkItemReturnedAsync(int itemId, ReturnOrderItemRequestDto dto)
@@ -242,7 +251,8 @@ public class OrderService : IOrderService
             await _orderRepo.SaveChangesAsync();
         }
 
-        return ToOrderDto(full);
+        var (phones, idCards) = await _blacklistService.GetLookupSetsAsync();
+        return ToOrderDto(full, phones, idCards);
     }
 
     public async Task<OrderDto> CancelOrderAsync(int orderId)
@@ -256,7 +266,8 @@ public class OrderService : IOrderService
 
         order.Status = OrderStatus.Cancelled;
         await _orderRepo.SaveChangesAsync();
-        return ToOrderDto(order);
+        var (phones, idCards) = await _blacklistService.GetLookupSetsAsync();
+        return ToOrderDto(order, phones, idCards);
     }
 
     private static string GenerateOrderCode() =>
@@ -267,16 +278,21 @@ public class OrderService : IOrderService
 
     private static PaymentDto ToDto(Payment p) => new(p.Id, p.Amount, p.Method, p.ConfirmedByAdminAt, p.Note);
 
-    private static CustomerDto ToDto(Customer c) => new(
-        c.Id, c.Name, c.Phone, c.Email, c.IdCardNumber, c.Note, c.Source, c.CreatedAt);
+    private static bool IsBlacklisted(Customer c, HashSet<string> blacklistPhones, HashSet<string> blacklistIdCards) =>
+        blacklistPhones.Contains(c.Phone) || (c.IdCardNumber != null && blacklistIdCards.Contains(c.IdCardNumber));
 
-    private static OrderDto ToOrderDto(Order o) => new(
-        o.Id, o.OrderCode, ToDto(o.Customer), o.PaymentMethod, o.PaymentStatus, o.DepositStatus,
+    private static CustomerDto ToDto(Customer c, HashSet<string> blacklistPhones, HashSet<string> blacklistIdCards) => new(
+        c.Id, c.Name, c.Phone, c.Email, c.IdCardNumber, c.Note, c.Source, c.CreatedAt,
+        IsBlacklisted(c, blacklistPhones, blacklistIdCards));
+
+    private static OrderDto ToOrderDto(Order o, HashSet<string> blacklistPhones, HashSet<string> blacklistIdCards) => new(
+        o.Id, o.OrderCode, ToDto(o.Customer, blacklistPhones, blacklistIdCards), o.PaymentMethod, o.PaymentStatus, o.DepositStatus,
         o.TotalAmount, o.Note, o.Status, o.CreatedAt,
         o.Items.Select(ToDto).ToList(), o.Payments.Select(ToDto).ToList());
 
-    private static OrderSummaryDto ToSummaryDto(Order o) => new(
-        o.Id, o.OrderCode, o.Customer.Name, o.Customer.Phone, o.TotalAmount, o.Status, o.PaymentStatus, o.CreatedAt);
+    private static OrderSummaryDto ToSummaryDto(Order o, HashSet<string> blacklistPhones, HashSet<string> blacklistIdCards) => new(
+        o.Id, o.OrderCode, o.Customer.Name, o.Customer.Phone, o.TotalAmount, o.Status, o.PaymentStatus, o.CreatedAt,
+        IsBlacklisted(o.Customer, blacklistPhones, blacklistIdCards));
 
     private static OrderPublicDto ToPublicDto(Order o) => new(
         o.Id, o.OrderCode, o.Customer.Name, o.Customer.Phone, o.PaymentMethod, o.TotalAmount, o.Status, o.CreatedAt,

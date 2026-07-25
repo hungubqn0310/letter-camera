@@ -28,7 +28,7 @@ import Badge from "../../components/Badge";
 import Button from "../../components/Button";
 import Field, { inputClass } from "../../components/Field";
 import Spinner from "../../components/Spinner";
-import { IconChevronLeft } from "../../components/icons";
+import { IconAlertCircle, IconChevronLeft } from "../../components/icons";
 import { useAdminHeader } from "../../context/AdminHeaderContext";
 import { useToast } from "../../context/ToastContext";
 import { useConfirm } from "../../context/ConfirmContext";
@@ -96,6 +96,13 @@ export default function OrderDetailPage() {
           {orderStatusLabels[order.status]}
         </Badge>
       </div>
+
+      {order.customer.isBlacklisted && (
+        <div className="flex items-center gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+          <IconAlertCircle className="h-5 w-5 shrink-0" />
+          Khách trong danh sách cảnh báo — kiểm tra kỹ trước khi duyệt/giao máy.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-1">

@@ -93,7 +93,8 @@ public record OrderSummaryDto(
     decimal TotalAmount,
     OrderStatus Status,
     PaymentStatus PaymentStatus,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    bool IsBlacklisted);
 
 // ---------- Requests: các bước trong luồng xác nhận (admin) ----------
 

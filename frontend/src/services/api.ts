@@ -2,6 +2,8 @@ import axios from "axios";
 import { clearSession, getSession } from "./authStorage";
 import type {
   ApiError,
+  BlacklistCreateRequest,
+  BlacklistEntry,
   BookedDateRange,
   ConfirmPaymentRequest,
   CreateOrderRequest,
@@ -87,6 +89,12 @@ export const orderItemApi = {
   pickup: (id: number) => api.patch<OrderDto>(`/api/order-items/${id}/pickup`),
   returnItem: (id: number, dto: ReturnOrderItemRequest) =>
     api.patch<OrderDto>(`/api/order-items/${id}/return`, dto)
+};
+
+export const blacklistApi = {
+  list: () => api.get<BlacklistEntry[]>("/api/blacklist"),
+  create: (dto: BlacklistCreateRequest) => api.post<BlacklistEntry>("/api/blacklist", dto),
+  remove: (id: number) => api.delete(`/api/blacklist/${id}`)
 };
 
 export default api;

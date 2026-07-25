@@ -10,11 +10,13 @@ public class EmailService : IEmailService
 {
     private readonly IConfiguration _config;
     private readonly ILogger<EmailService> _logger;
+    private readonly IBlacklistService _blacklistService;
 
-    public EmailService(IConfiguration config, ILogger<EmailService> logger)
+    public EmailService(IConfiguration config, ILogger<EmailService> logger, IBlacklistService blacklistService)
     {
         _config = config;
         _logger = logger;
+        _blacklistService = blacklistService;
     }
 
     public async Task SendNewOrderNotificationAsync(Order order)
@@ -39,6 +41,10 @@ public class EmailService : IEmailService
 
         var port = int.TryParse(portRaw, out var parsedPort) ? parsedPort : 587;
 
+        var (blacklistPhones, blacklistIdCards) = await _blacklistService.GetLookupSetsAsync();
+        var isBlacklisted = blacklistPhones.Contains(order.Customer.Phone) ||
+            (order.Customer.IdCardNumber != null && blacklistIdCards.Contains(order.Customer.IdCardNumber));
+
         try
         {
             var message = new MimeMessage();
@@ -47,8 +53,10 @@ public class EmailService : IEmailService
             {
                 message.To.Add(MailboxAddress.Parse(recipient));
             }
-            message.Subject = $"[Letter-Camera] Đơn thuê mới #{order.OrderCode}";
-            message.Body = new TextPart("html") { Text = BuildBody(order) };
+            message.Subject = isBlacklisted
+                ? $"⚠️ [CẢNH BÁO] Đơn thuê mới #{order.OrderCode}"
+                : $"[Letter-Camera] Đơn thuê mới #{order.OrderCode}";
+            message.Body = new TextPart("html") { Text = BuildBody(order, isBlacklisted) };
 
             using var client = new SmtpClient();
             await client.ConnectAsync(host, port, SecureSocketOptions.StartTls);
@@ -63,10 +71,18 @@ public class EmailService : IEmailService
         }
     }
 
-    private static string BuildBody(Order order)
+    private static string BuildBody(Order order, bool isBlacklisted)
     {
         var sb = new StringBuilder();
         sb.Append("<h2>Đơn thuê mới</h2>");
+
+        if (isBlacklisted)
+        {
+            sb.Append(
+                "<p style=\"background:#fee2e2;color:#b91c1c;padding:10px 14px;border-radius:8px;font-weight:bold;\">" +
+                "⚠️ Khách này nằm trong danh sách cảnh báo — kiểm tra kỹ trước khi duyệt/giao máy.</p>");
+        }
+
         sb.Append($"<p><strong>Mã đơn:</strong> {order.OrderCode}</p>");
         sb.Append($"<p><strong>Khách hàng:</strong> {order.Customer.Name} — {order.Customer.Phone}</p>");
         if (!string.IsNullOrWhiteSpace(order.Customer.Email))

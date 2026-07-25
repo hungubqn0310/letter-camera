@@ -7,7 +7,7 @@ import Card from "../../components/Card";
 import Spinner from "../../components/Spinner";
 import EmptyState from "../../components/EmptyState";
 import AdminSearchInput from "../../components/AdminSearchInput";
-import { IconUsers } from "../../components/icons";
+import { IconAlertCircle, IconUsers } from "../../components/icons";
 import { inputClass } from "../../components/Field";
 import { useAdminHeader } from "../../context/AdminHeaderContext";
 import { useToast } from "../../context/ToastContext";
@@ -83,8 +83,25 @@ export default function CustomersPage() {
             </thead>
             <tbody>
               {filtered.map((c) => (
-                <tr key={c.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium text-brand-navy">{c.name}</td>
+                <tr
+                  key={c.id}
+                  className={
+                    c.isBlacklisted
+                      ? "border-b border-gray-100 bg-red-50/50 last:border-0 hover:bg-red-50"
+                      : "border-b border-gray-100 last:border-0 hover:bg-gray-50"
+                  }
+                >
+                  <td className="px-4 py-3 font-medium text-brand-navy">
+                    <span className="flex items-center gap-1.5">
+                      {c.isBlacklisted && (
+                        <IconAlertCircle
+                          className="h-3.5 w-3.5 shrink-0 text-red-500"
+                          aria-label="Trong danh sách cảnh báo"
+                        />
+                      )}
+                      {c.name}
+                    </span>
+                  </td>
                   <td className="px-4 py-3 text-gray-500">{c.phone}</td>
                   <td className="px-4 py-3 text-gray-500">{c.note ?? "—"}</td>
                   <td className="px-4 py-3">

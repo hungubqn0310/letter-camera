@@ -12,7 +12,8 @@ public record CustomerDto(
     string? IdCardNumber,
     string? Note,
     CustomerSource? Source,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    bool IsBlacklisted);
 
 public class UpdateCustomerSourceDto
 {

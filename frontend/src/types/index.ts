@@ -48,6 +48,23 @@ export interface Customer {
   note: string | null;
   source: CustomerSource | null;
   createdAt: string;
+  isBlacklisted: boolean;
+}
+
+export interface BlacklistEntry {
+  id: number;
+  name: string;
+  idCardNumber: string | null;
+  phone: string | null;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface BlacklistCreateRequest {
+  name: string;
+  idCardNumber?: string | null;
+  phone?: string | null;
+  note?: string | null;
 }
 
 export interface OrderItemDto {
@@ -105,6 +122,7 @@ export interface OrderSummaryDto {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   createdAt: string;
+  isBlacklisted: boolean;
 }
 
 export interface CreateOrderItemRequest {

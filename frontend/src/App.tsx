@@ -12,6 +12,7 @@ import OrdersPage from "./pages/admin/OrdersPage";
 import OrderDetailPage from "./pages/admin/OrderDetailPage";
 import EquipmentAdminPage from "./pages/admin/EquipmentAdminPage";
 import CustomersPage from "./pages/admin/CustomersPage";
+import BlacklistPage from "./pages/admin/BlacklistPage";
 import RevenuePage from "./pages/admin/RevenuePage";
 
 export default function App() {
@@ -34,6 +35,7 @@ export default function App() {
                 <Route path="orders/:id" element={<OrderDetailPage />} />
                 <Route path="equipment" element={<EquipmentAdminPage />} />
                 <Route path="customers" element={<CustomersPage />} />
+                <Route path="blacklist" element={<BlacklistPage />} />
                 <Route path="revenue" element={<RevenuePage />} />
               </Route>
             </Route>

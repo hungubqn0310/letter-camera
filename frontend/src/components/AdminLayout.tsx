@@ -3,12 +3,13 @@ import { NavLink, Outlet } from "react-router-dom";
 import { clsx } from "clsx";
 import { useAuth } from "../context/AuthContext";
 import { AdminHeaderProvider, useAdminHeaderState } from "../context/AdminHeaderContext";
-import { IconCamera, IconChart, IconMenu, IconOrders, IconUsers } from "./icons";
+import { IconAlertCircle, IconCamera, IconChart, IconMenu, IconOrders, IconUsers } from "./icons";
 
 const navItems = [
   { to: "/admin/orders", label: "Quản lý Đơn hàng", icon: IconOrders },
   { to: "/admin/equipment", label: "Kho Thiết bị", icon: IconCamera },
   { to: "/admin/customers", label: "Khách hàng", icon: IconUsers },
+  { to: "/admin/blacklist", label: "Danh Sách Cảnh Báo", icon: IconAlertCircle },
   { to: "/admin/revenue", label: "Báo cáo Doanh thu", icon: IconChart }
 ];
 

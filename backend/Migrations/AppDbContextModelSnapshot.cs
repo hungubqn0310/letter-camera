@@ -51,6 +51,43 @@ namespace CameraRental.Api.Migrations
                     b.ToTable("Admins");
                 });
 
+            modelBuilder.Entity("CameraRental.Api.Entities.BlacklistEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("IdCardNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdCardNumber");
+
+                    b.HasIndex("Phone");
+
+                    b.ToTable("BlacklistEntries");
+                });
+
             modelBuilder.Entity("CameraRental.Api.Entities.Customer", b =>
                 {
                     b.Property<int>("Id")

@@ -15,6 +15,7 @@ public class AppDbContext : DbContext
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Admin> Admins => Set<Admin>();
+    public DbSet<BlacklistEntry> BlacklistEntries => Set<BlacklistEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -94,6 +95,16 @@ public class AppDbContext : DbContext
             e.Property(x => x.Username).HasMaxLength(100).IsRequired();
             e.HasIndex(x => x.Username).IsUnique();
             e.Property(x => x.PasswordHash).HasMaxLength(200).IsRequired();
+        });
+
+        modelBuilder.Entity<BlacklistEntry>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(150).IsRequired();
+            e.Property(x => x.IdCardNumber).HasMaxLength(30);
+            e.Property(x => x.Phone).HasMaxLength(20);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.HasIndex(x => x.Phone);
+            e.HasIndex(x => x.IdCardNumber);
         });
     }
 }

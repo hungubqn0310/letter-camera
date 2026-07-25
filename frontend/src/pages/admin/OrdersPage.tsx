@@ -22,7 +22,7 @@ import { formatCurrency, formatDate } from "../../utils/format";
 import Spinner from "../../components/Spinner";
 import EmptyState from "../../components/EmptyState";
 import AdminSearchInput from "../../components/AdminSearchInput";
-import { IconOrders } from "../../components/icons";
+import { IconAlertCircle, IconOrders } from "../../components/icons";
 import { useAdminHeader } from "../../context/AdminHeaderContext";
 import { useToast } from "../../context/ToastContext";
 import { useConfirm } from "../../context/ConfirmContext";
@@ -291,11 +291,19 @@ export default function OrdersPage() {
                   key={order.id}
                   className={clsx(
                     "rounded-xl border-2 p-5",
-                    isPending && "border-orange-200 bg-orange-50/30",
-                    isClosed && "border-gray-100 bg-gray-50/40 opacity-75",
-                    !isPending && !isClosed && "border-gray-200"
+                    order.customer.isBlacklisted && "border-red-400 ring-2 ring-red-100",
+                    !order.customer.isBlacklisted && isPending && "border-orange-200 bg-orange-50/30",
+                    !order.customer.isBlacklisted && isClosed && "border-gray-100 bg-gray-50/40 opacity-75",
+                    !order.customer.isBlacklisted && !isPending && !isClosed && "border-gray-200"
                   )}
                 >
+                  {order.customer.isBlacklisted && (
+                    <div className="mb-4 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+                      <IconAlertCircle className="h-4 w-4 shrink-0" />
+                      Khách trong danh sách cảnh báo — kiểm tra kỹ trước khi duyệt/giao máy.
+                    </div>
+                  )}
+
                   <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h4 className="font-bold text-lg">
