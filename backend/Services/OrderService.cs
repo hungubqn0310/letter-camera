@@ -279,6 +279,12 @@ public class OrderService : IOrderService
         return ToOrderDto(order, phones, idCards);
     }
 
+    public async Task DeleteOrderAsync(int orderId)
+    {
+        var order = await _orderRepo.GetByIdAsync(orderId) ?? throw new NotFoundException($"Không tìm thấy đơn #{orderId}");
+        await _orderRepo.DeleteAsync(order);
+    }
+
     private static string GenerateOrderCode() =>
         $"DH{DateTime.UtcNow:yyyyMMddHHmmss}{Random.Shared.Next(100, 999)}";
 

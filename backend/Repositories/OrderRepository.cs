@@ -88,4 +88,10 @@ public class OrderRepository : IOrderRepository
         _db.Orders.CountAsync(o => o.Customer.Phone == phone && o.Status == OrderStatus.Completed);
 
     public Task SaveChangesAsync() => _db.SaveChangesAsync();
+
+    public async Task DeleteAsync(Order order)
+    {
+        _db.Orders.Remove(order);
+        await _db.SaveChangesAsync();
+    }
 }

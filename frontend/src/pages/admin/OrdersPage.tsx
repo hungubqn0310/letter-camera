@@ -22,15 +22,18 @@ import { formatCurrency, formatDate } from "../../utils/format";
 import Spinner from "../../components/Spinner";
 import EmptyState from "../../components/EmptyState";
 import AdminSearchInput from "../../components/AdminSearchInput";
-import { IconAlertCircle, IconOrders } from "../../components/icons";
+import { IconAlertCircle, IconOrders, IconTrash } from "../../components/icons";
 import { useAdminHeader } from "../../context/AdminHeaderContext";
 import { useToast } from "../../context/ToastContext";
 import { useConfirm } from "../../context/ConfirmContext";
 
 const ACTIVE_STATUSES: OrderStatus[] = ["Pending", "Confirmed", "Ongoing"];
 
-const filterOptions: Array<{ value: OrderStatus | ""; label: string }> = [
+type StatusFilterValue = OrderStatus | "" | "all";
+
+const filterOptions: Array<{ value: StatusFilterValue; label: string }> = [
   { value: "", label: "Cần xử lý (mặc định)" },
+  { value: "all", label: "Tất cả" },
   { value: "Pending", label: "Chờ xác nhận" },
   { value: "Confirmed", label: "Đã xác nhận" },
   { value: "Ongoing", label: "Đang thuê" },
@@ -74,7 +77,7 @@ export default function OrdersPage() {
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<OrderStatus | "">("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilterValue>("");
   const [dateFilter, setDateFilter] = useState("");
 
   const toast = useToast();
@@ -131,7 +134,9 @@ export default function OrdersPage() {
 
   const filteredOrders = useMemo(() => {
     const filtered = orderDetails.filter((order) => {
-      if (statusFilter) {
+      if (statusFilter === "all") {
+        // không lọc theo trạng thái
+      } else if (statusFilter) {
         if (order.status !== statusFilter) return false;
       } else if (!ACTIVE_STATUSES.includes(order.status)) {
         return false;
@@ -212,6 +217,20 @@ export default function OrdersPage() {
     });
   }
 
+  async function handleDelete(order: OrderDto) {
+    const ok = await confirm({
+      message: `Xoá vĩnh viễn đơn ${order.orderCode}? Không thể khôi phục — chỉ dùng khi cần dọn dữ liệu hoặc đã đền bù khách, khác với Huỷ đơn thường.`,
+      confirmLabel: "Xoá vĩnh viễn"
+    });
+    if (!ok) return;
+    await withBusy(`delete-${order.id}`, async () => {
+      await orderApi.remove(order.id);
+      setOrderDetails((prev) => prev.filter((o) => o.id !== order.id));
+      setSummaries((prev) => prev.filter((o) => o.id !== order.id));
+      toast.success(`Đã xoá đơn ${order.orderCode}.`);
+    });
+  }
+
   return (
     <div>
       <div className="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -228,7 +247,11 @@ export default function OrdersPage() {
       <div className="overflow-hidden rounded-xl border border-brand-navy/10 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-gray-100 p-6 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="text-lg font-bold">
-            {statusFilter ? `Đơn ${filterOptions.find((o) => o.value === statusFilter)?.label.toLowerCase()}` : "Cần xử lý hôm nay"}
+            {statusFilter === "all"
+              ? "Tất cả đơn hàng"
+              : statusFilter
+                ? `Đơn ${filterOptions.find((o) => o.value === statusFilter)?.label.toLowerCase()}`
+                : "Cần xử lý hôm nay"}
           </h3>
           <div className="flex flex-wrap items-center gap-2">
             <input
@@ -249,7 +272,7 @@ export default function OrdersPage() {
             <select
               className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-brand-navy"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as OrderStatus | "")}
+              onChange={(e) => setStatusFilter(e.target.value as StatusFilterValue)}
             >
               {filterOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -331,12 +354,23 @@ export default function OrdersPage() {
                         <p className="mt-1 text-sm italic text-gray-500">Ghi chú: {order.note}</p>
                       )}
                     </div>
-                    <div className="text-right">
-                      <p className="text-lg font-bold text-brand-navy">{formatCurrency(order.totalAmount)}</p>
-                      <p className={order.paymentStatus === "Paid" ? "text-sm font-medium text-green-600" : "text-sm text-gray-500"}>
-                        TT: {paymentMethodLabels[order.paymentMethod]} (
-                        {order.paymentStatus === "Paid" ? "Đã nhận" : paymentStatusLabels[order.paymentStatus]})
-                      </p>
+                    <div className="flex items-start gap-3">
+                      <div className="text-right">
+                        <p className="text-lg font-bold text-brand-navy">{formatCurrency(order.totalAmount)}</p>
+                        <p className={order.paymentStatus === "Paid" ? "text-sm font-medium text-green-600" : "text-sm text-gray-500"}>
+                          TT: {paymentMethodLabels[order.paymentMethod]} (
+                          {order.paymentStatus === "Paid" ? "Đã nhận" : paymentStatusLabels[order.paymentStatus]})
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        title="Xoá vĩnh viễn đơn"
+                        disabled={busyKey === `delete-${order.id}`}
+                        onClick={() => handleDelete(order)}
+                        className="shrink-0 rounded-lg p-2 text-gray-300 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                      >
+                        <IconTrash className="h-4 w-4" />
+                      </button>
                     </div>
                   </div>
 

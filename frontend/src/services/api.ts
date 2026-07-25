@@ -82,7 +82,8 @@ export const orderApi = {
   confirmPayment: (id: number, dto: ConfirmPaymentRequest) =>
     api.patch<OrderDto>(`/api/orders/${id}/payment`, dto),
   confirm: (id: number) => api.patch<OrderDto>(`/api/orders/${id}/confirm`),
-  cancel: (id: number) => api.patch<OrderDto>(`/api/orders/${id}/cancel`)
+  cancel: (id: number) => api.patch<OrderDto>(`/api/orders/${id}/cancel`),
+  remove: (id: number) => api.delete(`/api/orders/${id}`)
 };
 
 export const orderItemApi = {

@@ -30,4 +30,7 @@ public interface IOrderRepository
 
     /// <summary>Lưu thay đổi trên các entity đã được track (Order/OrderItem lấy từ GetByIdAsync...).</summary>
     Task SaveChangesAsync();
+
+    /// <summary>Xoá hẳn đơn (kèm cascade Items/Payments) — dùng cho case cần dọn/đền bù, không phải huỷ đơn thường.</summary>
+    Task DeleteAsync(Order order);
 }

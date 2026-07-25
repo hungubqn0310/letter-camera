@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   getApiErrorMessage,
   orderApi,
@@ -28,7 +28,7 @@ import Badge from "../../components/Badge";
 import Button from "../../components/Button";
 import Field, { inputClass } from "../../components/Field";
 import Spinner from "../../components/Spinner";
-import { IconAlertCircle, IconChevronLeft } from "../../components/icons";
+import { IconAlertCircle, IconChevronLeft, IconTrash } from "../../components/icons";
 import { useAdminHeader } from "../../context/AdminHeaderContext";
 import { useToast } from "../../context/ToastContext";
 import { useConfirm } from "../../context/ConfirmContext";
@@ -36,11 +36,13 @@ import { useConfirm } from "../../context/ConfirmContext";
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const orderId = Number(id);
+  const navigate = useNavigate();
 
   const [order, setOrder] = useState<OrderDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const toast = useToast();
   const confirm = useConfirm();
@@ -76,6 +78,26 @@ export default function OrderDetailPage() {
       toast.error(getApiErrorMessage(err));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!order) return;
+    const ok = await confirm({
+      message: `Xoá vĩnh viễn đơn ${order.orderCode}? Không thể khôi phục — chỉ dùng khi cần dọn dữ liệu hoặc đã đền bù khách, khác với Huỷ đơn thường.`,
+      confirmLabel: "Xoá vĩnh viễn"
+    });
+    if (!ok) return;
+
+    setDeleting(true);
+    try {
+      await orderApi.remove(order.id);
+      toast.success(`Đã xoá đơn ${order.orderCode}.`);
+      navigate("/admin/orders", { replace: true });
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -159,6 +181,16 @@ export default function OrderDetailPage() {
               Huỷ đơn
             </Button>
           )}
+
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={handleDelete}
+            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-medium text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+          >
+            <IconTrash className="h-3.5 w-3.5" />
+            {deleting ? "Đang xoá..." : "Xoá vĩnh viễn đơn (đền bù/dọn dữ liệu)"}
+          </button>
         </Card>
 
         <Card className="lg:col-span-2">

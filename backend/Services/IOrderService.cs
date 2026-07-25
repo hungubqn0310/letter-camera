@@ -27,4 +27,7 @@ public interface IOrderService
     Task<OrderDto> MarkItemReturnedAsync(int itemId, ReturnOrderItemRequestDto dto);
 
     Task<OrderDto> CancelOrderAsync(int orderId);
+
+    /// <summary>Xoá hẳn đơn — dùng cho case cần dọn dữ liệu/đền bù, khác với huỷ đơn (Cancel) thường.</summary>
+    Task DeleteOrderAsync(int orderId);
 }

@@ -50,4 +50,12 @@ public class OrdersController : ControllerBase
 
     [HttpPatch("{id:int}/cancel")]
     public async Task<ActionResult<OrderDto>> Cancel(int id) => Ok(await _service.CancelOrderAsync(id));
+
+    /// <summary>Xoá hẳn đơn (cascade Items/Payments) — dùng cho case cần dọn dữ liệu/đền bù khách.</summary>
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        await _service.DeleteOrderAsync(id);
+        return NoContent();
+    }
 }
