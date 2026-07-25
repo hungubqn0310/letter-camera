@@ -71,44 +71,103 @@ public class EmailService : IEmailService
         }
     }
 
-    private static string BuildBody(Order order, bool isBlacklisted)
+    private string BuildBody(Order order, bool isBlacklisted)
     {
+        const string navy = "#003366";
+        const string babyBlue = "#e3eff8";
+        const string pageBg = "#f0f7ff";
+        const string textMuted = "#64748b";
+        const string textInk = "#1e293b";
+        const string border = "#e2e8f0";
+
+        var adminOrigin = (_config["Cors:FrontendOrigin"] ?? "").TrimEnd('/');
+        var adminLink = string.IsNullOrWhiteSpace(adminOrigin)
+            ? null
+            : $"{adminOrigin}/admin/orders/{order.Id}";
+
         var sb = new StringBuilder();
-        sb.Append("<h2>Đơn thuê mới</h2>");
+        sb.Append($"<div style=\"background:{pageBg};padding:24px 12px;font-family:Arial,Helvetica,sans-serif;\">");
+        sb.Append(
+            $"<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" " +
+            $"style=\"max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid {border};\">");
+
+        // Header
+        sb.Append("<tr><td style=\"background:" + navy + ";padding:20px 28px;\">");
+        sb.Append("<span style=\"color:#ffffff;font-size:20px;font-weight:bold;letter-spacing:0.5px;\">📷 LETTER-CAMERA</span>");
+        sb.Append("</td></tr>");
+
+        // Body
+        sb.Append("<tr><td style=\"padding:28px;\">");
+        sb.Append($"<h1 style=\"margin:0 0 18px;font-size:18px;color:{navy};\">Đơn thuê mới</h1>");
 
         if (isBlacklisted)
         {
             sb.Append(
-                "<p style=\"background:#fee2e2;color:#b91c1c;padding:10px 14px;border-radius:8px;font-weight:bold;\">" +
+                "<p style=\"margin:0 0 18px;background:#fee2e2;color:#b91c1c;padding:12px 16px;" +
+                "border-radius:8px;font-weight:bold;font-size:14px;\">" +
                 "⚠️ Khách này nằm trong danh sách cảnh báo — kiểm tra kỹ trước khi duyệt/giao máy.</p>");
         }
 
-        sb.Append($"<p><strong>Mã đơn:</strong> {order.OrderCode}</p>");
-        sb.Append($"<p><strong>Khách hàng:</strong> {order.Customer.Name} — {order.Customer.Phone}</p>");
+        sb.Append($"<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"font-size:14px;color:{textInk};\">");
+        sb.Append(Row("Mã đơn", $"<strong>{order.OrderCode}</strong>", textMuted));
+        sb.Append(Row(
+            "Khách hàng",
+            $"{order.Customer.Name}<br/><span style=\"color:{textMuted};font-size:13px;\">{order.Customer.Phone}</span>",
+            textMuted));
         if (!string.IsNullOrWhiteSpace(order.Customer.Email))
         {
-            sb.Append($"<p><strong>Email khách:</strong> {order.Customer.Email}</p>");
+            sb.Append(Row("Email khách", order.Customer.Email!, textMuted));
         }
-        sb.Append($"<p><strong>Hình thức thanh toán:</strong> {PaymentMethodLabel(order.PaymentMethod)}</p>");
+        sb.Append(Row("Thanh toán", PaymentMethodLabel(order.PaymentMethod), textMuted));
+        sb.Append("</table>");
 
-        sb.Append("<p><strong>Thiết bị:</strong></p><ul>");
+        sb.Append($"<div style=\"margin-top:20px;padding:16px;background:{babyBlue};border-radius:8px;\">");
+        sb.Append($"<p style=\"margin:0 0 8px;font-weight:bold;color:{navy};font-size:12px;text-transform:uppercase;letter-spacing:0.5px;\">Thiết bị</p>");
+        sb.Append("<ul style=\"margin:0;padding-left:18px;list-style:none;\">");
         foreach (var item in order.Items)
         {
+            sb.Append("<li style=\"margin-bottom:10px;\">");
+            sb.Append($"<div style=\"font-weight:bold;font-size:14px;color:{textInk};\">{item.Equipment.Name}</div>");
             sb.Append(
-                $"<li>{item.Equipment.Name} — {item.StartDate:dd/MM/yyyy} → {item.EndDate:dd/MM/yyyy} — " +
-                $"{item.Price:N0}đ (cọc {item.Deposit:N0}đ)</li>");
+                $"<div style=\"font-size:13px;color:{textMuted};\">{item.StartDate:dd/MM/yyyy} → {item.EndDate:dd/MM/yyyy}</div>");
+            sb.Append(
+                $"<div style=\"font-size:14px;color:{textInk};\">{item.Price:N0}đ (cọc {item.Deposit:N0}đ)</div>");
+            sb.Append("</li>");
         }
-        sb.Append("</ul>");
+        sb.Append("</ul></div>");
 
-        sb.Append($"<p><strong>Tổng tiền:</strong> {order.TotalAmount:N0}đ</p>");
+        sb.Append(
+            $"<p style=\"margin:20px 0 0;font-size:16px;font-weight:bold;color:{navy};\">" +
+            $"Tổng tiền: {order.TotalAmount:N0}đ</p>");
 
         if (!string.IsNullOrWhiteSpace(order.Note))
         {
-            sb.Append($"<p><strong>Ghi chú:</strong> {order.Note}</p>");
+            sb.Append($"<p style=\"margin:12px 0 0;font-size:14px;color:{textInk};\"><em>Ghi chú: {order.Note}</em></p>");
         }
 
-        sb.Append("<p>Vào trang quản trị để xác nhận đơn.</p>");
+        if (adminLink != null)
+        {
+            sb.Append(
+                $"<a href=\"{adminLink}\" style=\"display:inline-block;margin-top:24px;padding:12px 24px;" +
+                $"background:{navy};color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:14px;\">" +
+                "Vào trang quản trị →</a>");
+        }
+
+        sb.Append("</td></tr>");
+
+        // Footer
+        sb.Append(
+            $"<tr><td style=\"background:{pageBg};padding:16px 28px;text-align:center;font-size:12px;color:{textMuted};\">" +
+            "Letter-Camera · 1096 Đường Láng, Hà Nội · 0355.874.856</td></tr>");
+
+        sb.Append("</table></div>");
         return sb.ToString();
+
+        static string Row(string label, string value, string mutedColor) =>
+            $"<tr>" +
+            $"<td style=\"padding:6px 0;color:{mutedColor};width:120px;vertical-align:top;\">{label}</td>" +
+            $"<td style=\"padding:6px 0;\">{value}</td>" +
+            $"</tr>";
     }
 
     private static string PaymentMethodLabel(PaymentMethod method) => method switch
