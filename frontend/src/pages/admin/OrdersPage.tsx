@@ -32,8 +32,8 @@ const ACTIVE_STATUSES: OrderStatus[] = ["Pending", "Confirmed", "Ongoing"];
 type StatusFilterValue = OrderStatus | "" | "all";
 
 const filterOptions: Array<{ value: StatusFilterValue; label: string }> = [
-  { value: "", label: "Cần xử lý (mặc định)" },
-  { value: "all", label: "Tất cả" },
+  { value: "all", label: "Tất cả (mặc định)" },
+  { value: "", label: "Cần xử lý" },
   { value: "Pending", label: "Chờ xác nhận" },
   { value: "Confirmed", label: "Đã xác nhận" },
   { value: "Ongoing", label: "Đang thuê" },
@@ -77,8 +77,9 @@ export default function OrdersPage() {
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<StatusFilterValue>("");
-  const [dateFilter, setDateFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilterValue>("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   const toast = useToast();
   const confirm = useConfirm();
@@ -147,9 +148,11 @@ export default function OrdersPage() {
           `${order.orderCode} ${order.customer.phone} ${formatDate(order.createdAt)}`.toLowerCase();
         if (!haystack.includes(term)) return false;
       }
-      if (dateFilter) {
+      if (dateFrom || dateTo) {
+        const rangeStart = dateFrom || "0000-01-01";
+        const rangeEnd = dateTo || "9999-12-31";
         const withinRentalRange = order.items.some(
-          (item) => item.startDate <= dateFilter && item.endDate >= dateFilter
+          (item) => item.startDate <= rangeEnd && item.endDate >= rangeStart
         );
         if (!withinRentalRange) return false;
       }
@@ -157,7 +160,7 @@ export default function OrdersPage() {
     });
 
     return filtered.sort((a, b) => nearestActionDate(a) - nearestActionDate(b));
-  }, [orderDetails, statusFilter, search, dateFilter]);
+  }, [orderDetails, statusFilter, search, dateFrom, dateTo]);
 
   async function withBusy(key: string, action: () => Promise<void>) {
     setBusyKey(key);
@@ -256,14 +259,24 @@ export default function OrdersPage() {
           <div className="flex flex-wrap items-center gap-2">
             <input
               type="date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
               className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-brand-navy"
             />
-            {dateFilter && (
+            <span className="text-sm text-gray-400">đến</span>
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-brand-navy"
+            />
+            {(dateFrom || dateTo) && (
               <button
                 type="button"
-                onClick={() => setDateFilter("")}
+                onClick={() => {
+                  setDateFrom("");
+                  setDateTo("");
+                }}
                 className="text-xs font-medium text-gray-400 hover:text-brand-navy"
               >
                 Xoá lọc ngày
