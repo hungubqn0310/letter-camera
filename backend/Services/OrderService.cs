@@ -2,6 +2,7 @@ using CameraRental.Api.Common;
 using CameraRental.Api.Dtos;
 using CameraRental.Api.Entities;
 using CameraRental.Api.Repositories;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CameraRental.Api.Services;
 
@@ -20,19 +21,25 @@ public class OrderService : IOrderService
     private readonly ICustomerRepository _customerRepo;
     private readonly IEmailService _emailService;
     private readonly IBlacklistService _blacklistService;
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly ILogger<OrderService> _logger;
 
     public OrderService(
         IOrderRepository orderRepo,
         IEquipmentRepository equipmentRepo,
         ICustomerRepository customerRepo,
         IEmailService emailService,
-        IBlacklistService blacklistService)
+        IBlacklistService blacklistService,
+        IServiceScopeFactory scopeFactory,
+        ILogger<OrderService> logger)
     {
         _orderRepo = orderRepo;
         _equipmentRepo = equipmentRepo;
         _customerRepo = customerRepo;
         _emailService = emailService;
         _blacklistService = blacklistService;
+        _scopeFactory = scopeFactory;
+        _logger = logger;
     }
 
     public async Task<OrderPublicDto> CreateOrderAsync(CreateOrderRequestDto dto)
@@ -115,9 +122,26 @@ public class OrderService : IOrderService
         };
 
         await _orderRepo.CreateOrderAsync(customer, order);
-        await _emailService.SendNewOrderNotificationAsync(order);
+
+        // Gửi email chạy nền — không chặn phản hồi cho khách chờ SMTP kết nối/xác thực (có thể mất vài giây).
+        // Dùng scope DI riêng vì scope của request sẽ bị dispose ngay sau khi trả response.
+        _ = SendNotificationInBackgroundAsync(order);
 
         return ToPublicDto(order);
+    }
+
+    private async Task SendNotificationInBackgroundAsync(Order order)
+    {
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
+            await emailService.SendNewOrderNotificationAsync(order);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Gửi email nền cho đơn #{OrderCode} thất bại ngoài dự kiến.", order.OrderCode);
+        }
     }
 
     public async Task<List<OrderSummaryDto>> GetAllAsync(OrderStatus? status)
